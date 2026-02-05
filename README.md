@@ -58,19 +58,9 @@ python3 ./carla_teleop_controller.py --port <port>
 ```
 
 
-Once the script is running, you’ll see a window displaying the control interface. Sliders for both throttle and brake will appear in the top-left corner, providing very useful feedback as you use the pedals.
-
-![alt text](docs/screenshot.png)
-
-Then, execute the ControllerSensor on the local machine where the steering wheel or controller is physically connected, as described in the previous section. The connection will be stablished and you will be able to drive the vehicle. 
-
-
-
 ### 2. Integration into CARLA Simulator
 
-
 This driver/proxy enables you to control a vehicle in the CARLA simulator (v0.9.15), particularly useful when the simulator is running on a remote host with a GPU and you don’t have physical access to it.
-
 
 First, navigate to the python folder and run the teleoperation script:
 
@@ -81,9 +71,6 @@ python3 ./carla_teleop_controller.py --port <port>
 
 Once the script is running, you’ll see a window displaying the control interface. Sliders for both throttle and brake will appear in the top-left corner, providing very useful feedback as you use the pedals.
 
-
 ![alt text](docs/screenshot.png)
-
-
 
 Then, execute the ControllerSensor on the local machine where the steering wheel or controller is physically connected, as described in the previous section. The connection will be stablished and you will be able to drive the vehicle. 
