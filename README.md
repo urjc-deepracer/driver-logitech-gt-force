@@ -41,9 +41,18 @@ Run **`controller_sense`** on the machine where the steering wheel is physically
 
 Run controller_receiver on the remote host where the control messages should arrive.
 ```bash
-./controller_receiver --port <port>
+./controller_receiver --port <port> [--pipe <path_to_pipe>]
 ```
+You can optionally use `--pipe` to forward all incoming data to a Linux named pipe for external stream processing.
 You also can find a controller_receiver python version into python folder of the project.
+
+### 🧪 Testing Linux Pipe Reader
+
+If you use the `--pipe` parameter, you can easily test reading the controller stream using the provided Python test tool:
+
+```bash
+python3 test_pipe_reader.py --pipe <path_to_pipe>
+```
 
 
 ## 🎮 Integration into CARLA Simulator

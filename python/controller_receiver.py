@@ -1,6 +1,6 @@
 #
 #
-#  Copyright (C) Roberto Calvo Palomino
+#  Copyright (C) URJC DeepRacer Team
 #
 #  This program is free software: you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -20,23 +20,26 @@
 #
 import argparse
 import time
+import os
+import fcntl
 
 from ControllerProxy import ControllerReceiver
 
 
 def main():
     
+    parser = argparse.ArgumentParser(description="ControllerProxy")
+    parser.add_argument('--port', type=int, required=True, help="Port to listen on")
+    parser.add_argument('--pipe', type=str, required=False, help="Linux Pipe path to forward data", default=None)
+    args = parser.parse_args()
+
     def data_callback(tv_sec, tv_usec, code, value):
         print("Received DataPacket:")
         print("  Timestamp: {}.{:06d}".format(tv_sec, tv_usec))
         print("  Code: {}".format(code))
         print("  Value: {}".format(value))
 
-    parser = argparse.ArgumentParser(description="ControllerProxy")
-    parser.add_argument('--port', type=int, required=True, help="Port to listen on")
-    args = parser.parse_args()
-
-    server = ControllerReceiver(args.port, data_callback)
+    server = ControllerReceiver(args.port, data_callback, args.pipe)
     server.start()
 
     try:
