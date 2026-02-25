@@ -1,6 +1,6 @@
 /*
  *
- *  Copyright (C) Roberto Calvo Palomino
+ *  Copyright (C) URJC DeepRacer Team
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -15,8 +15,7 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see http://www.gnu.org/licenses/. 
  *
- *  Author : Roberto Calvo Palomino <roberto.calvo at urjc dot es
- *
+ *  Author : Roberto Calvo Palomino <roberto.calvo at urjc dot es>
  */
 
  #include <stdio.h>
@@ -175,7 +174,7 @@
  
              // Print the event locally
              printf("Event:\n");
-             printf("  Timestamp: %ld.%06ld\n", packet.tv_sec, packet.tv_usec);
+             printf("  Timestamp: %d.%06d\n", packet.tv_sec, packet.tv_usec);
              printf("  Code: %d\n", packet.code);
              printf("  Value: %f\n", packet.value);
  
