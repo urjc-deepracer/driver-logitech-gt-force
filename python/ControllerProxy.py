@@ -25,6 +25,8 @@ import socket
 import struct
 import argparse
 import threading
+import os
+import fcntl
 
 class ControllerReceiver:    
     """
@@ -38,15 +40,31 @@ class ControllerReceiver:
       - double value     (8 bytes)
     Total: 24 bytes.
     """
-    def __init__(self, port, callback):
+    def __init__(self, port, callback, pipe=None):
         """
         Init ControllerReceiver
         :param port: Port to listen on.
         :param callback: Function to call with each received DataPacket.
                          Invoked as callback(tv_sec, tv_usec, code, value).
+        :param pipe: Optional path to a Linux named pipe to forward data.
         """
         self.port = port
         self.callback = callback
+        self.pipe = pipe
+        self.pipe_fd = -1
+
+        if self.pipe:
+            if not os.path.exists(self.pipe):
+                try:
+                    os.mkfifo(self.pipe)
+                except OSError as e:
+                    print(f"Failed to create pipe: {e}")
+            try:
+                self.pipe_fd = os.open(self.pipe, os.O_RDWR | os.O_NONBLOCK)
+                print(f"Pipe ready at {self.pipe}")
+            except FileNotFoundError:
+                print("Pipe error: file not found.")
+
         self.server_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.server_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.server_sock.bind(('0.0.0.0', self.port))
@@ -80,8 +98,18 @@ class ControllerReceiver:
                 print("Error unpacking data:", e)
                 break
 
-            # Call the callback with the received data.
-            self.callback(tv_sec, tv_usec, code, value)
+            if self.pipe_fd >= 0:
+                try:
+                    msg = f"{tv_sec}.{tv_usec:06d},{code},{value}\n"
+                    os.write(self.pipe_fd, msg.encode('ascii'))
+                except BlockingIOError:
+                    pass # Pipe buffer full, drop frame
+                except Exception as e:
+                    pass # Ignore other write errors
+
+            # Call the callback with the received data if registered.
+            if self.callback:
+                self.callback(tv_sec, tv_usec, code, value)
 
     def run_server(self):
         """Main loop that accepts incoming connections and processes them."""
@@ -108,6 +136,28 @@ class ControllerReceiver:
     def stop(self):
         """Stop the server by closing the socket and waiting for the thread to finish."""
         self.running = False
+        
+        # Unblock the accept loop by connecting to itself briefly
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.connect(('127.0.0.1', self.port))
+            s.close()
+        except:
+            pass
+
         self.server_sock.close()
-        self.thread.join()
+        if self.thread.is_alive():
+            self.thread.join()
+
+        if self.pipe_fd >= 0:
+            os.close(self.pipe_fd)
+            self.pipe_fd = -1
+        
+        if self.pipe:
+            try:
+                os.unlink(self.pipe)
+                print(f"Removed pipe {self.pipe}")
+            except OSError as e:
+                print(f"Error removing pipe: {e}")
+
         print("Server stopped.")
